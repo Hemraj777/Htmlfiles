@@ -1,0 +1,209 @@
+<?php
+// --- 1. BACKEND DATABASE INTERACTION LAYER ---
+$status = '';
+$errorMsg = '';
+
+// Configure your MySQL credentials here
+$host    = 'localhost'; 
+$dbName  = 'Studb';     
+$user    = 'root';      
+$pass    = '';          
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    try {
+        $pdo = new PDO("mysql:host=$host;dbname=$dbName;charset=utf8mb4", $user, $pass, [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+
+        // Cleanse input fields to eliminate script tags or formatting injections
+        $name  = htmlspecialchars(trim($_POST['name']));
+        $roll  = filter_var($_POST['roll'], FILTER_VALIDATE_INT);
+        $class = htmlspecialchars(trim($_POST['class']));
+
+        if ($name && $roll && $class) {
+            // Prepared statement targeting your exact "Student" table structure
+            $sql = "INSERT INTO Student (Name, Roll_no, Class) VALUES (:name, :roll, :class)";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                ':name'  => $name,
+                ':roll'  => $roll,
+                ':class' => $class
+            ]);
+            
+            $status = 'success';
+        } else {
+            $status = 'invalid';
+        }
+    } catch (PDOException $e) {
+        $status = 'error';
+        $errorMsg = $e->getMessage();
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registry Terminal</title>
+    <style>
+        /* --- 2. USER INTERFACE DESIGN ENGINE (CSS) --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0f111a;
+            color: #e4e7eb;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .form-container {
+            background: #161925;
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 500;
+            color: #4f46e5;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #9aa2b1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            background: #0f111a;
+            border: 1.5px solid #283046;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 15px;
+            transition: border-color 0.25s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #4338ca;
+        }
+
+        /* Toast Status Notifications */
+        .status-msg {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .success { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .error { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>Student Registration</h2>
+        
+        <!-- PHP dynamic injector displaying operational states to the front-end -->
+        <?php if ($status === 'success'): ?>
+            <div class="status-msg success">Data stored successfully into Studb!</div>
+        <?php elseif ($status === 'error'): ?>
+            <div class="status-msg error">Database Error: <?php echo htmlspecialchars($errorMsg); ?></div>
+        <?php elseif ($status === 'invalid'): ?>
+            <div class="status-msg error">Error: Invalid input parameters detected.</div>
+        <?php endif; ?>
+
+        <!-- Fallback target field for client side JS notifications -->
+        <div id="jsStatusBox" class="status-msg error" style="display: none;"></div>
+
+        <form id="studentForm" action="" method="POST">
+            <div class="input-group">
+                <label for="studentName">Full Name</label>
+                <input type="text" id="studentName" name="name" placeholder="e.g. Ram Bahadur" required>
+            </div>
+
+            <div class="input-group">
+                <label for="rollNo">Roll Number</label>
+                <input type="number" id="rollNo" name="roll" placeholder="e.g. 14" min="1" required>
+            </div>
+
+            <div class="input-group">
+                <label for="studentClass">Class / Grade</label>
+                <input type="text" id="studentClass" name="class" placeholder="e.g. XII-A" required>
+            </div>
+
+            <button type="submit" class="submit-btn">Secure Save Entry</button>
+        </form>
+    </div>
+
+    <!-- --- 3. CLIENT SIDE INTERACTION & CONTROL LAYER (JAVASCRIPT) --- -->
+    <script>
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            const name = document.getElementById('studentName').value.trim();
+            const roll = document.getElementById('rollNo').value;
+            const sClass = document.getElementById('studentClass').value.trim();
+            const jsStatusBox = document.getElementById('jsStatusBox');
+
+            // Wipe layout visibility to reset states
+            jsStatusBox.style.display = "none";
+
+            if (name === "" || sClass === "") {
+                e.preventDefault();
+                jsStatusBox.innerText = "Error: Input fields cannot contain empty spaces.";
+                jsStatusBox.style.display = "block";
+                return;
+            }
+
+            if (roll <= 0) {
+                e.preventDefault();
+                jsStatusBox.innerText = "Error: Please enter a valid Roll Number.";
+                jsStatusBox.style.display = "block";
+                return;
+            }
+        });
+    </script>
+</body>
+</html>
+

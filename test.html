@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Cinematic Orrery</title>
+    <style>
+        /* Deep Space Canvas Setup */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #0a0c16 0%, #020205 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            perspective: 1200px; /* Gives the entire screen 3D depth perception */
+        }
+
+        /* Ambient Starfield Background using Box-Shadow Layering */
+        .starfield {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background: transparent;
+            box-shadow: 
+                150px 200px #fff, 450px 100px #aaa, 800px 400px #fff, 1200px 300px #777,
+                200px 700px #fff, 950px 800px #ddd, 1400px 600px #fff, 350px 900px #555,
+                700px 150px #fff, 1100px 750px #999, 50px 500px #fff, 1300px 150px #bbb;
+            opacity: 0.6;
+            animation: cosmic-drift 200s linear infinite;
+        }
+
+        /* The 3D Viewport Matrix */
+        .universe-container {
+            width: 900px;
+            height: 900px;
+            position: relative;
+            transform-style: preserve-3d;
+            /* Tilts the entire planetary plane for a cinematic isometric look */
+            transform: rotateX(68deg) rotateY(-10deg) rotateZ(0deg);
+            animation: viewpoint-drift 40s ease-in-out infinite alternate;
+        }
+
+        /* --- THE CELESTIAL ANCHOR: THE SUN --- */
+        .sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 90px;
+            height: 90px;
+            margin-top: -45px;
+            margin-left: -45px;
+            background: radial-gradient(circle, #fff3d1 0%, #ffd000 45%, #ff4500 80%, rgba(255,69,0,0) 100%);
+            border-radius: 50%;
+            /* Combines standard glow with a volumetric intense plasma aura */
+            box-shadow: 0 0 60px #ff6a00, 0 0 120px #ff3300, 0 0 200px rgba(255, 69, 0, 0.4);
+            transform-style: preserve-3d;
+            transform: rotateX(-68deg); /* Flattens sun profile toward camera view */
+            z-index: 100;
+        }
+
+        /* --- ORBITAL TRACK GENERATOR --- */
+        .orbit-track {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        /* --- AUTOMATED ORBITAL & ROTATIONAL ENGINE --- */
+        .planet-system {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transform: translate(-50%, -50%);
+            animation: orbital-revolution linear infinite;
+        }
+
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            /* Keeps the planet upright relative to the user while on its tilted track */
+            transform: rotateX(-68deg); 
+            animation: diurnal-rotation linear infinite;
+        }
+
+        /* Volumetric specularity shadow overlay (mimics lighting from the center Sun) */
+        .planet::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            /* Dark shadow gradient facing away from the center origin */
+            background: radial-gradient(circle at 35% 35%, transparent 20%, rgba(0, 0, 0, 0.85) 75%);
+        }
+
+        /* --- PLANETARY SPECIFICATIONS (Scales & Velocities) --- */
+        
+        /* Mercury */
+        .track-mercury { width: 180px; height: 180px; }
+        .sys-mercury { animation-duration: 4.8s; }
+        .planet-mercury {
+            width: 10px; height: 10px;
+            top: 50%; left: calc(50% + 90px); margin-top: -5px; margin-left: -5px;
+            background: radial-gradient(circle at center, #9e9e9e, #4a4a4a);
+            animation-duration: 30s;
+        }
+
+        /* Venus */
+        .track-venus { width: 280px; height: 280px; }
+        .sys-venus { animation-duration: 12.2s; }
+        .planet-venus {
+            width: 18px; height: 18px;
+            top: 50%; left: calc(50% + 140px); margin-top: -9px; margin-left: -9px;
+            background: radial-gradient(circle at center, #e3bb76, #a16b23);
+            animation-duration: 100s;
+        }
+
+        /* Earth & Moon System */
+        .track-earth { width: 420px; height: 420px; }
+        .sys-earth { animation-duration: 20s; }
+        .planet-earth {
+            width: 22px; height: 22px;
+            top: 50%; left: calc(50% + 210px); margin-top: -11px; margin-left: -11px;
+            background: radial-gradient(circle at center, #2b82c9 30%, #239b56 70%, #154360);
+            box-shadow: 0 0 10px rgba(43, 130, 201, 0.5); /* Atmosphere glow */
+            animation-duration: 1s;
+        }
+
+        /* Localized Moon Orbit */
+        .moon-orbit {
+            position: absolute;
+            top: 50%; left: calc(50% + 210px);
+            width: 44px; height: 44px;
+            margin-top: -22px; margin-left: -22px;
+            transform-style: preserve-3d;
+            animation: orbital-revolution 1.6s linear infinite;
+        }
+        .moon {
+            position: absolute;
+            top: 50%; left: 100%;
+            width: 5px; height: 5px;
+            margin-top: -2.5px; margin-left: -2.5px;
+            background: #d5dbdb;
+            border-radius: 50%;
+            transform: rotateX(-68deg);
+        }
+
+        /* Mars */
+        .track-mars { width: 540px; height: 540px; }
+        .sys-mars { animation-duration: 37.6s; }
+        .planet-mars {
+            width: 14px; height: 14px;
+            top: 50%; left: calc(50% + 270px); margin-top: -7px; margin-left: -7px;
+            background: radial-gradient(circle at center, #e2583e, #78281f);
+            animation-duration: 1.05s;
+        }
+
+        /* Jupiter (Gas Giant) */
+        .track-jupiter { width: 720px; height: 720px; }
+        .sys-jupiter { animation-duration: 236s; }
+        .planet-jupiter {
+            width: 48px; height: 48px;
+            top: 50%; left: calc(50% + 360px); margin-top: -24px; margin-left: -24px;
+            background: repeating-linear-gradient(
+                15deg,
+                #b07d56, #b07d56 4px,
+                #deba9c 8px, #deba9c 12px,
+                #965d34 16px
+            );
+            box-shadow: inset -6px -6px 15px rgba(0,0,0,0.8);
+            animation-duration: 0.4s;
+        }
+
+        /* --- KINEMATIC KEYFRAME DECLARATIONS --- */
+        
+        /* Simulates continuous orbital forward loops */
+        @keyframes orbital-revolution {
+            from { transform: translate(-50%, -50%) rotateZ(0deg); }
+            to { transform: translate(-50%, -50%) rotateZ(360deg); }
+        }
+
+        /* Simulates continuous spinning of a planet on its axis */
+        @keyframes diurnal-rotation {
+            from { transform: rotateX(-68deg) rotateZ(0deg); }
+            to { transform: rotateX(-68deg) rotateZ(360deg); }
+        }
+
+        /* Gentle camera panning effect to break static rendering paths */
+        @keyframes viewpoint-drift {
+            0% { transform: rotateX(65deg) rotateY(-8deg) rotateZ(0deg); }
+            100% { transform: rotateX(71deg) rotateY(-12deg) rotateZ(3deg); }
+        }
+
+        @keyframes cosmic-drift {
+            from { transform: translateY(0px) rotate(0deg); }
+            to { transform: translateY(-200px) rotate(20deg); }
+        }
+
+        /* UI Subtle Overlay Panel */
+        .hud-panel {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 300;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            padding-left: 15px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="starfield"></div>
+
+    <div class="universe-container">
+        <!-- Center Illuminator -->
+        <div class="sun"></div>
+
+        <!-- Mercury System -->
+        <div class="orbit-track track-mercury"></div>
+        <div class="planet-system sys-mercury">
+            <div class="planet planet-mercury"></div>
+        </div>
+
+        <!-- Venus System -->
+        <div class="orbit-track track-venus"></div>
+        <div class="planet-system sys-venus">
+            <div class="planet planet-venus"></div>
+        </div>
+
+        <!-- Earth & Moon System -->
+        <div class="orbit-track track-earth"></div>
+        <div class="planet-system sys-earth">
+            <div class="planet planet-earth"></div>
+        </div>
+        <!-- Moon tracks the earth parent path outside the matrix rotation boundary -->
+        <div class="planet-system sys-earth">
+            <div class="moon-orbit">
+                <div class="moon"></div>
+            </div>
+        </div>
+
+        <!-- Mars System -->
+        <div class="orbit-track track-mars"></div>
+        <div class="planet-system sys-mars">
+            <div class="planet planet-mars"></div>
+        </div>
+
+        <!-- Jupiter System -->
+        <div class="orbit-track track-jupiter"></div>
+        <div class="planet-system sys-jupiter">
+            <div class="planet planet-jupiter"></div>
+        </div>
+    </div>
+
+    <div class="hud-panel">
+        Pure CSS Engine<br>
+        3D Preserved Perspective Matrix<br>
+        True Scale Relative Motion V1.0
+    </div>
+
+</body>
+</html>
+

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crossfire RM250 Two-Stroke Cycle Explainer</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #animation-container {
+            width: 600px;
+            height: 400px;
+            position: relative;
+            background-color: #fff;
+            border: 2px solid #333;
+            overflow: hidden;
+        }
+
+        /* Elements */
+        .cylinder {
+            width: 150px;
+            height: 250px;
+            background-color: #ddd;
+            border: 4px solid #555;
+            position: absolute;
+            top: 50px;
+            left: 225px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .piston {
+            width: 130px;
+            height: 100px;
+            background-color: #999;
+            border: 4px solid #555;
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            border-radius: 5px;
+            transition: bottom 0.5s ease-in-out;
+        }
+
+        .crankshaft {
+            width: 10px;
+            height: 100px;
+            background-color: #555;
+            position: absolute;
+            bottom: -50px;
+            left: 70px;
+            transform-origin: bottom center;
+            transition: transform 0.5s linear;
+        }
+
+        .connecting-rod {
+            width: 10px;
+            height: 120px;
+            background-color: #777;
+            position: absolute;
+            bottom: 50px;
+            left: 70px;
+            transform-origin: bottom center;
+        }
+
+        .port {
+            width: 30px;
+            height: 30px;
+            background-color: #aaa;
+            position: absolute;
+            border-radius: 5px;
+        }
+
+        .intake-port {
+            top: 150px;
+            left: -35px;
+        }
+
+        .exhaust-port {
+            top: 100px;
+            right: -35px;
+        }
+
+        .transfer-port {
+            top: 180px;
+            left: 60px;
+            width: 20px;
+            height: 50px;
+        }
+
+        .spark-plug {
+            width: 20px;
+            height: 50px;
+            background-color: #333;
+            position: absolute;
+            top: -45px;
+            left: 65px;
+            border-radius: 5px;
+        }
+
+        .spark {
+            width: 10px;
+            height: 10px;
+            background-color: yellow;
+            position: absolute;
+            top: 10px;
+            left: 5px;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.1s ease-in-out;
+        }
+
+        .gas {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .fresh-fuel {
+            background-color: blue;
+        }
+
+        .exhaust-gas {
+            background-color: red;
+        }
+
+
+        /* Labels */
+        .label {
+            position: absolute;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .cylinder-label { top: 20px; left: 275px; }
+        .piston-label { top: 110px; left: 10px; }
+        .crankshaft-label { bottom: -70px; left: 30px; }
+        .intake-label { top: 155px; left: -100px; }
+        .exhaust-label { top: 105px; right: -100px; }
+        .spark-plug-label { top: -70px; left: 45px; }
+
+
+        /* Controls */
+        #controls-container {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #333;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            margin: 0 10px;
+        }
+
+        #explanation-text {
+            margin-top: 20px;
+            max-width: 600px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="animation-container">
+        <div class="cylinder">
+            <div class="piston">
+                <div class="connecting-rod"></div>
+            </div>
+            <div class="crankshaft"></div>
+            <div class="port intake-port"></div>
+            <div class="port exhaust-port"></div>
+            <div class="port transfer-port"></div>
+            <div class="spark-plug">
+                <div class="spark"></div>
+            </div>
+
+            <!-- Labels -->
+            <div class="label cylinder-label">Cylinder</div>
+            <div class="label piston-label">Piston</div>
+            <div class="label crankshaft-label">Crankshaft</div>
+            <div class="label intake-label">Intake Port</div>
+            <div class="label exhaust-label">Exhaust Port</div>
+            <div class="label spark-plug-label">Spark Plug</div>
+
+            <!-- Gasses (for animation) -->
+            <div class="gas fresh-fuel fresh-fuel-1"></div>
+            <div class="gas fresh-fuel fresh-fuel-2"></div>
+            <div class="gas exhaust-gas exhaust-gas-1"></div>
+            <div class="gas exhaust-gas exhaust-gas-2"></div>
+        </div>
+    </div>
+
+    <div id="controls-container">
+        <button onclick="prevStep()">Previous Step</button>
+        <button onclick="nextStep()">Next Step</button>
+    </div>
+
+    <div id="explanation-text">
+        <p>This animation will guide you through the two-stroke engine cycle of the Crossfire RM250. Click 'Next Step' to begin.</p>
+    </div>
+
+    <script>
+        // JavaScript to handle the animation steps
+        let currentStep = 0;
+        const totalSteps = 4;
+
+        const piston = document.querySelector('.piston');
+        const crankshaft = document.querySelector('.crankshaft');
+        const connectingRod = document.querySelector('.connecting-rod');
+        const spark = document.querySelector('.spark');
+        const freshFuel1 = document.querySelector('.fresh-fuel-1');
+        const freshFuel2 = document.querySelector('.fresh-fuel-2');
+        const exhaustGas1 = document.querySelector('.exhaust-gas-1');
+        const exhaustGas2 = document.querySelector('.exhaust-gas-2');
+        const explanationText = document.getElementById('explanation-text');
+
+        function updateAnimation() {
+            // Reset elements
+            spark.style.opacity = 0;
+            freshFuel1.style.opacity = 0;
+            freshFuel2.style.opacity = 0;
+            exhaustGas1.style.opacity = 0;
+            exhaustGas2.style.opacity = 0;
+
+            switch (currentStep) {
+                case 0:
+                    // Step 1: Intake/Compression
+                    piston.style.bottom = '150px';
+                    crankshaft.style.transform = 'rotate(-90deg)';
+                    explanationText.innerHTML = '<p><b>Step 1: Intake & Compression.</b> As the piston moves up, it creates a vacuum in the crankcase, pulling in fresh fuel-air mixture (blue dots) through the intake port. At the same time, the mixture above the piston is compressed.</p>';
+                    // Gas animation
+                    freshFuel1.style.top = '150px'; freshFuel1.style.left = '-20px'; freshFuel1.style.opacity = 1;
+                    freshFuel2.style.top = '170px'; freshFuel2.style.left = '20px'; freshFuel2.style.opacity = 1;
+                    break;
+                case 1:
+                    // Step 2: Ignition/Power
+                    piston.style.bottom = '200px';
+                    crankshaft.style.transform = 'rotate(0deg)';
+                    spark.style.opacity = 1;
+                    explanationText.innerHTML = '<p><b>Step 2: Ignition & Power.</b> The spark plug ignites the compressed fuel-air mixture. The resulting explosion forces the piston down with great force, turning the crankshaft. This is the power stroke.</p>';
+                    break;
+                case 2:
+                    // Step 3: Exhaust
+                    piston.style.bottom = '50px';
+                    crankshaft.style.transform = 'rotate(90deg)';
+                    explanationText.innerHTML = '<p><b>Step 3: Exhaust.</b> As the piston nears the bottom of its stroke, it uncovers the exhaust port. The hot burnt gasses (red dots) escape under pressure.</p>';
+                    // Gas animation
+                    exhaustGas1.style.top = '80px'; exhaustGas1.style.right = '10px'; exhaustGas1.style.opacity = 1;
+                    exhaustGas2.style.top = '110px'; exhaustGas2.style.right = '-20px'; exhaustGas2.style.opacity = 1;
+                    break;
+                case 3:
+                    // Step 4: Transfer
+                    piston.style.bottom = '0';
+                    crankshaft.style.transform = 'rotate(180deg)';
+                    explanationText.innerHTML = '<p><b>Step 4: Transfer.</b> As the piston reaches the bottom, it uncovers the transfer port. The fresh fuel-air mixture that was pulled into the crankcase in step 1 is now compressed and pushed up into the cylinder, sweeping out the remaining exhaust gasses (a process called scavenging).</p>';
+                     // Gas animation
+                     freshFuel1.style.top = '200px'; freshFuel1.style.left = '50px'; freshFuel1.style.opacity = 1;
+                    freshFuel2.style.top = '220px'; freshFuel2.style.left = '80px'; freshFuel2.style.opacity = 1;
+                    exhaustGas1.style.top = '60px'; exhaustGas1.style.right = '40px'; exhaustGas1.style.opacity = 1;
+                    break;
+                default:
+                    // Back to start
+                    currentStep = 0;
+                    updateAnimation();
+            }
+        }
+
+        function nextStep() {
+            currentStep++;
+            if (currentStep >= totalSteps) {
+                currentStep = 0; // Loop back
+            }
+            updateAnimation();
+        }
+
+        function prevStep() {
+            currentStep--;
+            if (currentStep < 0) {
+                currentStep = totalSteps - 1; // Loop back
+            }
+            updateAnimation();
+        }
+
+        // Initialize the first step
+        updateAnimation();
+
+    </script>
+
+</body>
+</html>
+

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attack on Titan UI</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #111 0%, #000 100%);
+      font-family: 'Orbitron', sans-serif;
+      overflow: hidden;
+      color: white;
+    }
+
+    /* floating particles */
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      animation: float 6s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-800px); opacity: 0; }
+    }
+
+    /* main button */
+    .evil-btn {
+      padding: 20px 40px;
+      font-size: 20px;
+      border: 2px solid crimson;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      letter-spacing: 3px;
+      transition: 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .evil-btn:hover {
+      background: crimson;
+      transform: scale(1.1);
+      box-shadow: 0 0 30px crimson;
+    }
+
+    .title {
+      position: absolute;
+      top: 80px;
+      font-size: 28px;
+      letter-spacing: 5px;
+      color: crimson;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="title">DEDICATE YOUR HEART</div>
+
+  <button class="evil-btn" onclick="explode()">
+    ENTER THE TITAN WORLD
+  </button>
+
+  <script>
+    // create floating particles
+    for (let i = 0; i < 40; i++) {
+      let p = document.createElement("div");
+      p.className = "particle";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.top = Math.random() * 100 + "vh";
+      p.style.animationDuration = (3 + Math.random() * 5) + "s";
+      document.body.appendChild(p);
+    }
+
+    // click effect
+    function explode() {
+      document.body.style.background = "radial-gradient(circle, #300000, #000)";
+      alert("⚔ Welcome to the Titan World");
+    }
+  </script>
+
+</body>
+</html>

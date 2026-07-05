@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local PDF Merger</title>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f9fafb;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        .drop-zone {
+            border: 2px dashed #c7d2fe;
+            padding: 40px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            background: #e0e7ff;
+            border-color: var(--primary-color);
+        }
+
+        .drop-zone icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-list-container {
+            margin-top: 20px;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .file-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 80%;
+            color: var(--text-main);
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .btn-merge {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-merge:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-merge:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .status.success { color: #10b981; }
+        .status.error { color: #ef4444; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Merge PDF Documents</h1>
+        <p class="subtitle">100% Private & Local. Files never leave your device.</p>
+
+        <div class="drop-zone" id="dropZone">
+            <div>📄</div>
+            <p><strong>Click to upload</strong> or drag and drop PDFs here</p>
+            <p style="font-size: 0.8rem; color: #9ca3af; margin-top: 5px;">Select 2 or more files</p>
+            <input type="file" id="fileInput" class="file-input" accept="application/pdf" multiple>
+        </div>
+
+        <div class="file-list-container" id="fileList"></div>
+
+        <button class="btn-merge" id="mergeBtn" disabled>Merge PDFs</button>
+        
+        <div class="status" id="statusMessage"></div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileListContainer = document.getElementById('fileList');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        let selectedFiles = [];
+
+        // Click to trigger file input
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // Handle file selection via input change
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+            fileInput.value = ''; // Reset input so same file can be re-uploaded if removed
+        });
+
+        // Drag & Drop event listeners
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // Process and filter added files
+        function handleFiles(files) {
+            for (let file of files) {
+                if (file.type === "application/pdf") {
+                    selectedFiles.push(file);
+                } else {
+                    showStatus(`${file.name} is not a PDF file.`, 'error');
+                }
+            }
+            updateUI();
+        }
+
+        // Render the file list and update button state
+        function updateUI() {
+            fileListContainer.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'file-name';
+                nameSpan.textContent = `${index + 1}. ${file.name}`;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.onclick = (e) => {
+                    e.stopPropagation(); // Stop click from triggering dropzone
+                    removeFile(index);
+                };
+
+                item.appendChild(nameSpan);
+                item.appendChild(removeBtn);
+                fileListContainer.appendChild(item);
+            });
+
+            // Enable merge button only if 2 or more files are selected
+            mergeBtn.disabled = selectedFiles.length < 2;
+            if(selectedFiles.length >= 2) {
+                clearStatus();
+            }
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateUI();
+        }
+
+        function showStatus(text, type) {
+            statusMessage.textContent = text;
+            statusMessage.className = `status ${type}`;
+        }
+
+        function clearStatus() {
+            statusMessage.textContent = '';
+            statusMessage.className = 'status';
+        }
+
+        // Core logic to merge PDFs using PDF-Lib
+        mergeBtn.addEventListener('click', async () => {
+            if (selectedFiles.length < 2) return;
+
+            mergeBtn.disabled = true;
+            showStatus('Merging documents... please wait.', '');
+
+            try {
+                // Create a completely new PDF Document
+                const mergedPdf = await PDFLib.PDFDocument.create();
+
+                // Loop through each file and copy pages over
+                for (let file of selectedFiles) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
+                    const copiedPages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+                    copiedPages.forEach((page) => mergedPdf.addPage(page));
+                }
+
+                // Save the PDF document bytes
+                const mergedPdfBytes = await mergedPdf.save();
+
+                // Create a temporary Blob and trigger download
+                const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'merged.pdf';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showStatus('Success! Your merged PDF has been downloaded.', 'success');
+            } catch (error) {
+                console.error(error);
+                showStatus('An error occurred while merging the PDFs. Make sure the files aren\'t corrupted or password protected.', 'error');
+            } finally {
+                mergeBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
+

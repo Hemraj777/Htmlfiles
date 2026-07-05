@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attack on Titan — Until the Last Breath</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blood:     #8B1A1A;
+    --ember:     #C84B31;
+    --gold:      #C9973A;
+    --parchment: #1A1510;
+    --ash:       #2E2820;
+    --fog:       #AEAA9E;
+    --bone:      #E8E0D0;
+    --void:      #0D0B09;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Crimson Pro', Georgia, serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.35;
+  }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 10000;
+    background: var(--void);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.gone { opacity: 0; visibility: hidden; }
+
+  .loader-wings {
+    width: 120px; height: 120px;
+    animation: pulse-wings 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-wings {
+    0%, 100% { opacity: 0.3; transform: scale(0.95); }
+    50%       { opacity: 1;   transform: scale(1.05); }
+  }
+
+  .loader-text {
+    margin-top: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--fog);
+    letter-spacing: 0.3em;
+    font-size: 0.65rem;
+    animation: blink 1.4s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: linear-gradient(to bottom, rgba(13,11,9,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Cinzel', serif;
+    font-weight: 700; font-size: 0.9rem;
+    letter-spacing: 0.2em; color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-logo svg { width: 28px; height: 28px; }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em;
+    color: var(--fog); text-decoration: none;
+    transition: color 0.2s;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--ember); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 120px 24px 80px;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 60%, rgba(139,26,26,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 80% at 50% 100%, rgba(200,75,49,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #0D0B09 0%, #15100A 60%, #0D0B09 100%);
+  }
+
+  /* Smoke particles */
+  .smoke { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .smoke-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(174,170,158,0.04) 0%, transparent 70%);
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0%   { transform: translateY(100vh) scale(0.3); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-20vh) scale(1.5) translateX(40px); opacity: 0; }
+  }
+
+  /* Titan silhouette */
+  .titan-silhouette {
+    position: absolute;
+    bottom: -20px; right: -40px;
+    width: min(55vw, 650px);
+    opacity: 0.055;
+    filter: blur(1px);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.5em;
+    color: var(--ember);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeUp 1s ease 0.5s both;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    line-height: 0.9;
+    text-align: center;
+    color: var(--bone);
+    text-shadow:
+      0 0 80px rgba(200,75,49,0.3),
+      0 2px 4px rgba(0,0,0,0.8);
+    animation: fadeUp 1s ease 0.7s both;
+    position: relative;
+  }
+
+  .hero-title .accent { color: var(--ember); }
+
+  .hero-title-jp {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-weight: 400;
+    font-size: clamp(0.8rem, 2vw, 1.4rem);
+    letter-spacing: 0.6em;
+    color: var(--fog);
+    margin-top: 16px;
+    animation: fadeUp 1s ease 0.9s both;
+  }
+
+  .hero-divider {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--ember), transparent);
+    margin: 32px auto;
+    animation: fadeUp 1s ease 1.1s both;
+  }
+
+  .hero-quote {
+    font-style: italic;
+    font-size: clamp(1rem, 2.2vw, 1.4rem);
+    font-weight: 300;
+    text-align: center;
+    max-width: 600px;
+    color: var(--fog);
+    line-height: 1.7;
+    animation: fadeUp 1s ease 1.3s both;
+  }
+
+  .hero-quote cite {
+    display: block;
+    font-style: normal;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-top: 12px;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.4em;
+    color: var(--fog); opacity: 0.5;
+    animation: float 2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--fog), transparent);
+  }
+  @keyframes float { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(6px); } }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 100px 48px; max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.6em;
+    color: var(--ember); text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 30px; height: 1px;
+    background: var(--ember);
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 48px;
+    color: var(--bone);
+  }
+
+  /* ── LORE SECTION ── */
+  #lore { position: relative; }
+
+  #lore::before {
+    content: '';
+    position: absolute; left: -48px; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--ash) 20%, var(--ash) 80%, transparent);
+  }
+
+  .lore-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--ash);
+    border: 1px solid var(--ash);
+  }
+
+  .lore-card {
+    background: var(--parchment);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .lore-card:hover { background: #201A12; }
+
+  .lore-card::before {
+    content: attr(data-num);
+    position: absolute; top: 16px; right: 20px;
+    font-family: 'Cinzel', serif;
+    font-size: 5rem; font-weight: 900;
+    color: rgba(200,75,49,0.06);
+    line-height: 1; pointer-events: none;
+  }
+
+  .lore-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .lore-card p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--fog);
+    font-weight: 300;
+  }
+
+  /* ── CHARACTERS ── */
+  #characters { max-width: 100%; padding: 100px 48px; background: var(--parchment); }
+
+  .chars-inner { max-width: 1200px; margin: 0 auto; }
+
+  .char-strip {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ember) var(--ash);
+    padding-bottom: 12px;
+    margin-top: 48px;
+  }
+
+  .char-card {
+    min-width: 220px;
+    border-right: 1px solid var(--ash);
+    padding: 32px 28px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .char-card:last-child { border-right: none; }
+  .char-card:hover { background: rgba(200,75,49,0.07); }
+
+  .char-card:hover .char-name { color: var(--ember); }
+
+  .char-icon {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    border: 2px solid var(--ash);
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    background: var(--ash);
+    transition: border-color 0.3s;
+  }
+  .char-card:hover .char-icon { border-color: var(--ember); }
+
+  .char-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--bone);
+    margin-bottom: 4px;
+    transition: color 0.3s;
+  }
+
+  .char-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: var(--ember);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .char-desc {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--fog);
+    font-weight: 300;
+  }
+
+  .char-power {
+    margin-top: 20px;
+    height: 2px;
+    background: var(--ash);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .char-power-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--blood), var(--ember));
+    border-radius: 2px;
+    transition: width 1.5s ease;
+  }
+
+  /* ── TITANS ── */
+  #titans { position: relative; }
+
+  .titan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--ash);
+    border: 1px solid var(--ash);
+    margin-top: 48px;
+  }
+
+  .titan-entry {
+    background: var(--void);
+    padding: 36px 32px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+  }
+  .titan-entry:hover { background: #110D0A; }
+
+  .titan-entry::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(to right, transparent, var(--blood), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .titan-entry:hover::after { transform: scaleX(1); }
+
+  .titan-height {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    color: var(--blood); margin-bottom: 12px;
+  }
+
+  .titan-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--bone); margin-bottom: 8px;
+  }
+
+  .titan-ability {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem; color: var(--gold);
+    letter-spacing: 0.15em; margin-bottom: 16px;
+  }
+
+  .titan-desc {
+    font-size: 0.9rem; line-height: 1.75;
+    color: var(--fog); font-weight: 300;
+  }
+
+  /* ── QUOTE BANNER ── */
+  #quote-banner {
+    padding: 80px 48px;
+    background: linear-gradient(135deg, var(--blood) 0%, #5A0E0E 100%);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  #quote-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 20px,
+      rgba(0,0,0,0.06) 20px, rgba(0,0,0,0.06) 40px
+    );
+  }
+
+  .banner-quote {
+    position: relative;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.4;
+    color: #fff;
+    max-width: 900px;
+    margin: 0 auto;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+
+  .banner-author {
+    margin-top: 24px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.4em;
+    color: rgba(255,255,255,0.6);
+    position: relative;
+  }
+
+  /* ── ARCS ── */
+  #arcs { }
+
+  .arc-timeline {
+    margin-top: 48px;
+    position: relative;
+    padding-left: 40px;
+  }
+
+  .arc-timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, var(--ember), var(--blood), transparent);
+  }
+
+  .arc-item {
+    position: relative;
+    padding: 0 0 48px 32px;
+  }
+
+  .arc-item::before {
+    content: '';
+    position: absolute; left: -4px; top: 6px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--ember);
+    box-shadow: 0 0 12px var(--ember);
+  }
+
+  .arc-ep {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.3em;
+    color: var(--fog); margin-bottom: 6px;
+  }
+
+  .arc-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--gold); margin-bottom: 10px;
+  }
+
+  .arc-desc {
+    font-size: 0.9rem; line-height: 1.75;
+    color: var(--fog); font-weight: 300;
+    max-width: 600px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 60px 48px;
+    border-top: 1px solid var(--ash);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 24px;
+  }
+
+  .footer-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+  }
+
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: var(--fog);
+  }
+
+  .wings-footer { width: 40px; opacity: 0.3; }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── CURSOR GLOW ── */
+  #cursor-glow {
+    position: fixed;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    background: radial-gradient(circle, rgba(200,75,49,0.06) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 60px 24px; }
+    .lore-grid { grid-template-columns: 1fr; }
+    #quote-banner { padding: 60px 24px; }
+    footer { padding: 40px 24px; flex-direction: column; text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR GLOW -->
+<div id="cursor-glow"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <svg class="loader-wings" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Wings of Freedom SVG -->
+    <g fill="#C84B31">
+      <!-- Left wing -->
+      <ellipse cx="70" cy="100" rx="60" ry="15" transform="rotate(-30 70 100)" opacity="0.9"/>
+      <ellipse cx="55" cy="80" rx="45" ry="10" transform="rotate(-50 55 80)" opacity="0.7"/>
+      <ellipse cx="45" cy="120" rx="45" ry="10" transform="rotate(-10 45 120)" opacity="0.7"/>
+      <ellipse cx="60" cy="60" rx="35" ry="8" transform="rotate(-65 60 60)" opacity="0.5"/>
+      <!-- Right wing -->
+      <ellipse cx="130" cy="100" rx="60" ry="15" transform="rotate(30 130 100)" opacity="0.9"/>
+      <ellipse cx="145" cy="80" rx="45" ry="10" transform="rotate(50 145 80)" opacity="0.7"/>
+      <ellipse cx="155" cy="120" rx="45" ry="10" transform="rotate(10 155 120)" opacity="0.7"/>
+      <ellipse cx="140" cy="60" rx="35" ry="8" transform="rotate(65 140 60)" opacity="0.5"/>
+      <!-- Center body -->
+      <ellipse cx="100" cy="105" rx="12" ry="30" opacity="0.9"/>
+      <ellipse cx="100" cy="85" rx="8" ry="12" opacity="0.7"/>
+    </g>
+  </svg>
+  <p class="loader-text">INITIALIZING // SURVEY CORPS</p>
+</div>
+
+<!-- NAVIGATION -->
+<nav>
+  <a class="nav-logo" href="#">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#C9973A">
+        <ellipse cx="70" cy="100" rx="60" ry="12" transform="rotate(-30 70 100)"/>
+        <ellipse cx="55" cy="80" rx="42" ry="8" transform="rotate(-50 55 80)" opacity="0.7"/>
+        <ellipse cx="45" cy="120" rx="42" ry="8" transform="rotate(-10 45 120)" opacity="0.7"/>
+        <ellipse cx="130" cy="100" rx="60" ry="12" transform="rotate(30 130 100)"/>
+        <ellipse cx="145" cy="80" rx="42" ry="8" transform="rotate(50 145 80)" opacity="0.7"/>
+        <ellipse cx="155" cy="120" rx="42" ry="8" transform="rotate(10 155 120)" opacity="0.7"/>
+        <ellipse cx="100" cy="105" rx="10" ry="28"/>
+        <ellipse cx="100" cy="85" rx="7" ry="10" opacity="0.7"/>
+      </g>
+    </svg>
+    SHINGEKI NO KYOJIN
+  </a>
+  <ul class="nav-links">
+    <li><a href="#lore">Lore</a></li>
+    <li><a href="#characters">Corps</a></li>
+    <li><a href="#titans">Titans</a></li>
+    <li><a href="#arcs">Chronicles</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-bg"></div>
+  <div class="smoke" id="smoke"></div>
+
+  <!-- Titan silhouette (abstract geometry) -->
+  <svg class="titan-silhouette" viewBox="0 0 400 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="200" cy="120" rx="90" ry="100" fill="#C84B31"/>
+    <rect x="155" y="200" width="90" height="200" rx="8" fill="#C84B31"/>
+    <rect x="100" y="210" width="50" height="160" rx="8" fill="#C84B31"/>
+    <rect x="250" y="210" width="50" height="160" rx="8" fill="#C84B31"/>
+    <rect x="140" y="395" width="48" height="200" rx="8" fill="#C84B31"/>
+    <rect x="212" y="395" width="48" height="200" rx="8" fill="#C84B31"/>
+    <ellipse cx="175" cy="100" rx="12" ry="18" fill="#0D0B09"/>
+    <ellipse cx="225" cy="100" rx="12" ry="18" fill="#0D0B09"/>
+  </svg>
+
+  <p class="hero-eyebrow">Survey Corps — Wall Maria — Year 854</p>
+
+  <h1 class="hero-title">
+    ATTACK<br>
+    <span class="accent">ON</span><br>
+    TITAN
+    <span class="hero-title-jp">進撃の巨人</span>
+  </h1>
+
+  <div class="hero-divider"></div>
+
+  <blockquote class="hero-quote">
+    "If you win, you live. If you lose, you die. If you don't fight, you can't win."
+    <cite>— Eren Yeager</cite>
+  </blockquote>
+
+  <div class="scroll-hint">SCROLL</div>
+</div>
+
+<!-- LORE -->
+<section id="lore">
+  <p class="section-label reveal">World Building</p>
+  <h2 class="section-title reveal">The World Behind<br>the Walls</h2>
+
+  <div class="lore-grid">
+    <div class="lore-card reveal" data-num="I">
+      <h3 class="lore-card-title">The Three Walls</h3>
+      <p>Humanity retreated behind three colossal concentric walls — Maria, Rose, and Sina — each 50 meters tall, wide enough to house towns within their foundations. For a century, they stood as the only barrier against extinction.</p>
+    </div>
+    <div class="lore-card reveal" data-num="II">
+      <h3 class="lore-card-title">The Titans</h3>
+      <p>Mindless giants ranging from 3 to 15 meters, driven only to devour humans. Their origins were unknown for generations — an eternal nightmare that humanity believed was simply the nature of the world outside.</p>
+    </div>
+    <div class="lore-card reveal" data-num="III">
+      <h3 class="lore-card-title">The Nine Powers</h3>
+      <p>Nine Titan powers inherited across generations — the Founding Titan, the Attack Titan, the Armored, Colossal, Female, Beast, Jaw, Cart, and War Hammer. Each carries memories of every previous holder, blurring the line between past and future.</p>
+    </div>
+    <div class="lore-card reveal" data-num="IV">
+      <h3 class="lore-card-title">The Rumbling</h3>
+      <p>Millions of Colossal Titans entombed within the walls. Should they march, they could flatten civilization itself — a weapon of extinction, a final deterrent, the darkest secret of the Founding Titan's power.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTERS -->
+<div id="characters">
+  <div class="chars-inner">
+    <p class="section-label reveal">Survey Corps</p>
+    <h2 class="section-title reveal">Those Who Fight<br>for Humanity</h2>
+
+    <div class="char-strip">
+
+      <div class="char-card reveal">
+        <div class="char-icon">⚔️</div>
+        <div class="char-name">Eren Yeager</div>
+        <div class="char-title">Attack Titan / Founding Titan</div>
+        <div class="char-desc">Driven by a burning hatred for Titans since childhood, Eren inherited the Attack Titan and later the Founding Titan. His path from hero to destroyer forms the core tragedy of the story.</div>
+        <div class="char-power"><div class="char-power-fill" data-w="95" style="width:0%"></div></div>
+      </div>
+
+      <div class="char-card reveal">
+        <div class="char-icon">🌹</div>
+        <div class="char-name">Mikasa Ackerman</div>
+        <div class="char-title">Ackerman Bloodline</div>
+        <div class="char-desc">Genetically engineered for combat perfection, Mikasa's loyalty to Eren and her unmatched battlefield prowess make her humanity's most reliable soldier — and its most conflicted heart.</div>
+        <div class="char-power"><div class="char-power-fill" data-w="98" style="width:0%"></div></div>
+      </div>
+
+      <div class="char-card reveal">
+        <div class="char-icon">📘</div>
+        <div class="char-name">Armin Arlert</div>
+        <div class="char-title">Colossal Titan</div>
+        <div class="char-desc">The strategist. Armin's genius lay not in strength but in the ability to think what others could not imagine. He inherited the Colossal Titan and became humanity's voice of reason amid chaos.</div>
+        <div class="char-power"><div class="char-power-fill" data-w="82" style="width:0%"></div></div>
+      </div>
+
+      <div class="char-card reveal">
+        <div class="char-icon">🦅</div>
+        <div class="char-name">Levi Ackerman</div>
+        <div class="char-title">Humanity's Strongest</div>
+        <div class="char-desc">Captain of the Special Operations Squad. Cold, precise, and devastatingly efficient. Levi's blade has ended more Titan lives than any other soldier in history. He carries every loss in his silence.</div>
+        <div class="char-power"><div class="char-power-fill" data-w="100" style="width:0%"></div></div>
+      </div>
+
+      <div class="char-card reveal">
+        <div class="char-icon">🛡️</div>
+        <div class="char-name">Erwin Smith</div>
+        <div class="char-title">Commander, Survey Corps</div>
+        <div class="char-desc">A man who sacrificed everything — his comrades, his dreams, his arm, his life — for the singular chance to learn the truth about the world. His final charge on Shiganshina is legend.</div>
+        <div class="char-power"><div class="char-power-fill" data-w="88" style="width:0%"></div></div>
+      </div>
+
+      <div class="char-card reveal">
+        <div class="char-icon">🥊</div>
+        <div class="char-name">Reiner Braun</div>
+        <div class="char-title">Armored Titan</div>
+        <div class="char-desc">A warrior and a soldier, a villain and a victim. Reiner's fractured psyche — split between his mission and his humanity — makes him one of fiction's most achingly real antagonists.</div>
+        <div class="char-power"><div class="char-power-fill" data-w="91" style="width:0%"></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE BANNER -->
+<div id="quote-banner">
+  <p class="banner-quote">"I want to see and understand the world outside. I don't care if I'm humanity's enemy. I just want to keep moving forward."</p>
+  <p class="banner-author">— EREN YEAGER, CHAPTER 1</p>
+</div>
+
+<!-- TITANS -->
+<section id="titans" style="max-width:100%; padding: 100px 48px; background: var(--parchment);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <p class="section-label reveal">Classified Intel</p>
+    <h2 class="section-title reveal">The Nine Titans</h2>
+
+    <div class="titan-grid">
+      <div class="titan-entry reveal">
+        <div class="titan-height">HEIGHT: 60m+</div>
+        <div class="titan-name">Colossal Titan</div>
+        <div class="titan-ability">ABILITY: Steam Emission, Explosive Transformation</div>
+        <div class="titan-desc">The symbol of apocalypse. Its emergence shattered Wall Maria and set the entire story in motion. Each transformation releases an explosive burst of scalding steam capable of incinerating armies.</div>
+      </div>
+      <div class="titan-entry reveal">
+        <div class="titan-height">HEIGHT: 15m</div>
+        <div class="titan-name">Armored Titan</div>
+        <div class="titan-ability">ABILITY: Hardened Crystalline Plates</div>
+        <div class="titan-desc">A walking siege engine. Plates of hardened skin cover every vital point, making it nearly impervious to conventional ODM-gear attacks. Only Thunder Spears cracked its armor.</div>
+      </div>
+      <div class="titan-entry reveal">
+        <div class="titan-height">HEIGHT: 14m</div>
+        <div class="titan-name">Female Titan</div>
+        <div class="titan-ability">ABILITY: Selective Hardening, Titan Attraction</div>
+        <div class="titan-desc">Agile, precise, and capable of selectively crystallizing any part of its body. Its scream draws Pure Titans — a weapon of mass distraction deployed deep inside humanity's walls.</div>
+      </div>
+      <div class="titan-entry reveal">
+        <div class="titan-height">HEIGHT: 17m</div>
+        <div class="titan-name">Beast Titan</div>
+        <div class="titan-ability">ABILITY: Titan Command, Projectile Throwing</div>
+        <div class="titan-desc">Zeke Yeager's primate form with uncanny intelligence and a pitching arm that could hurl boulders with the precision of a siege weapon, devastating entire Survey Corps divisions in seconds.</div>
+      </div>
+      <div class="titan-entry reveal">
+        <div class="titan-height">HEIGHT: ∞</div>
+        <div class="titan-name">Founding Titan</div>
+        <div class="titan-ability">ABILITY: Memory Manipulation, Titan Control</div>
+        <div class="titan-desc">The source of all Titan power. Its holder commands every Eldian on Earth — can rewrite memories, transform subjects, and awaken the Colossal Titans sleeping within the walls themselves.</div>
+      </div>
+      <div class="titan-entry reveal">
+        <div class="titan-height">HEIGHT: 15m</div>
+        <div class="titan-name">Attack Titan</div>
+        <div class="titan-ability">ABILITY: Future Memory Inheritance</div>
+        <div class="titan-desc">Uniquely, the Attack Titan receives memories from future holders — always fighting forward, always striving for freedom. It is the titan of those who refuse to stop moving, no matter the cost.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCS TIMELINE -->
+<section id="arcs">
+  <p class="section-label reveal">Chronology</p>
+  <h2 class="section-title reveal">Chronicles of<br>a Shattered World</h2>
+
+  <div class="arc-timeline">
+    <div class="arc-item reveal">
+      <div class="arc-ep">SEASON 1 · EP 1–25</div>
+      <div class="arc-title">Fall of Shiganshina</div>
+      <div class="arc-desc">The Colossal Titan appears. Wall Maria falls. A boy watches his mother devoured and swears vengeance against every Titan on Earth. The beginning of everything.</div>
+    </div>
+    <div class="arc-item reveal">
+      <div class="arc-ep">SEASON 2 · EP 26–37</div>
+      <div class="arc-title">The Warriors Revealed</div>
+      <div class="arc-desc">Titans within the walls. The truth about the Armored and Colossal. The Wall Titan emerges. Humanity's enemies were never what they seemed — and neither were its protectors.</div>
+    </div>
+    <div class="arc-item reveal">
+      <div class="arc-ep">SEASON 3 · EP 38–59</div>
+      <div class="arc-title">Return to Shiganshina</div>
+      <div class="arc-desc">Erwin's final charge. Armin's sacrifice and rebirth. The basement. The truth about Titans, Eldians, and the world beyond the ocean — and the devastating weight of that knowledge.</div>
+    </div>
+    <div class="arc-item reveal">
+      <div class="arc-ep">SEASON 4 · EP 60–87</div>
+      <div class="arc-title">The Final Season — Rumbling</div>
+      <div class="arc-desc">Eren activates the Rumbling. Millions of Colossal Titans march to flatten the world. Old enemies become reluctant allies. The survey corps faces its most impossible mission: stopping its own founder.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">SHINGEKI NO KYOJIN</div>
+  <svg class="wings-footer" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#C9973A">
+      <ellipse cx="70" cy="100" rx="60" ry="12" transform="rotate(-30 70 100)"/>
+      <ellipse cx="55" cy="80" rx="42" ry="8" transform="rotate(-50 55 80)" opacity="0.7"/>
+      <ellipse cx="45" cy="120" rx="42" ry="8" transform="rotate(-10 45 120)" opacity="0.7"/>
+      <ellipse cx="130" cy="100" rx="60" ry="12" transform="rotate(30 130 100)"/>
+      <ellipse cx="145" cy="80" rx="42" ry="8" transform="rotate(50 145 80)" opacity="0.7"/>
+      <ellipse cx="155" cy="120" rx="42" ry="8" transform="rotate(10 155 120)" opacity="0.7"/>
+      <ellipse cx="100" cy="105" rx="10" ry="28"/>
+      <ellipse cx="100" cy="85" rx="7" ry="10" opacity="0.7"/>
+    </g>
+  </svg>
+  <div class="footer-copy">© 2026 · TRIBUTE SITE · NOT AFFILIATED WITH HAJIME ISAYAMA</div>
+</footer>
+
+<script>
+  // LOADER
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('gone'), 1800);
+  });
+
+  // CURSOR GLOW
+  const glow = document.getElementById('cursor-glow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+
+  // SMOKE PARTICLES
+  const smokeEl = document.getElementById('smoke');
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'smoke-particle';
+    const size = 100 + Math.random() * 300;
+    p.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${Math.random() * 100}%;
+      animation-duration: ${12 + Math.random() * 20}s;
+      animation-delay: ${Math.random() * -20}s;
+    `;
+    smokeEl.appendChild(p);
+  }
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => io.observe(el));
+
+  // POWER BARS
+  const powerObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const fill = e.target.querySelector('.char-power-fill');
+        if (fill) fill.style.width = fill.dataset.w + '%';
+        powerObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.char-card').forEach(c => powerObs.observe(c));
+</script>
+</body>
+</html>

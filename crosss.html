@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CROSSFIRE RM 250 // Engineering Explainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --panel: #1f2833;
+            --primary: #ff3e3e; /* Crossfire Aggressive Red */
+            --primary-glow: rgba(255, 62, 62, 0.4);
+            --accent: #66fcf1;  /* Tech Cyan */
+            --text: #c5c6c7;
+            --text-bright: #ffffff;
+            --border: rgba(255, 255, 255, 0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            padding: 2rem 4%;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text-bright);
+            letter-spacing: 2px;
+        }
+
+        header h1 span { color: var(--primary); text-shadow: 0 0 15px var(--primary-glow); }
+        header p { color: #86c232; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; margin-top: 0.5rem; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text-bright);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        /* --- MODULE 1: THE ENGINE CALIBRATION --- */
+        .engine-viewport {
+            height: 320px;
+            background: #0b0c10;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cylinder-block {
+            width: 120px;
+            height: 200px;
+            border: 5px solid #45f3ff;
+            border-top: none;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .piston-head {
+            width: 110px;
+            height: 70px;
+            background: linear-gradient(to bottom, #737373, #3a3a3a);
+            border-radius: 4px;
+            position: absolute;
+            left: 0px;
+            top: 70px;
+            transition: top 0.15s linear;
+            box-shadow: inset 0 5px 10px rgba(255,255,255,0.2);
+        }
+
+        .spark-plug {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 30px;
+            background: #fff;
+            border: 3px solid #555;
+        }
+
+        .spark-flash {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, #fff 10%, #66fcf1 60%, transparent);
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .fluid-gas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+
+        /* Engine States colors */
+        .state-intake { background: rgba(102, 252, 241, 0.4); }
+        .state-compression { background: rgba(160, 100, 255, 0.5); }
+        .state-power { background: radial-gradient(circle, #ffea00, var(--primary)); }
+        .state-exhaust { background: rgba(150, 150, 150, 0.6); }
+
+        .engine-controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            background: #111;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:hover, .btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .status-box {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            min-height: 80px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* --- MODULE 2: LONG-TRAVEL SUSPENSION --- */
+        .suspension-viewport {
+            height: 320px;
+            background: #0b0c10;
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .shock-absorber {
+            width: 60px;
+            height: 220px;
+            position: relative;
+        }
+
+        .outer-tube {
+            width: 40px;
+            height: 120px;
+            background: linear-gradient(90deg, #ffd700, #b8860b); /* Gold anodized look */
+            border-radius: 6px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .inner-shaft {
+            width: 24px;
+            height: 120px;
+            background: linear-gradient(90deg, #e0e0e0, #888);
+            position: absolute;
+            bottom: 10px;
+            left: 18px;
+            z-index: 1;
+            transition: transform 0.15s ease-out;
+        }
+
+        .coil-spring {
+            position: absolute;
+            top: 40px;
+            left: 8px;
+            width: 44px;
+            height: 140px;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 15px,
+                var(--primary) 15px,
+                var(--primary) 27px
+            );
+            z-index: 3;
+            transition: transform 0.15s ease-out, height 0.15s ease-out;
+            transform-origin: top center;
+        }
+
+        .terrain {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 20px;
+            background: #3e2723;
+            border-top: 4px solid #8d6e63;
+        }
+
+        .bump-trigger {
+            width: 100%;
+            background: var(--accent);
+            color: #0b0c10;
+            font-weight: bold;
+            margin-top: 1.5rem;
+        }
+
+        .bump-trigger:hover {
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CROSSFIRE <span>RM 250</span></h1>
+        <p>// SYSTEMS ARCHITECTURE INTERACTIVE EXPLAINER</p>
+    </header>
+
+    <div class="dashboard">
+        
+        <!-- MODULE 1: FOUR-STROKE CYCLE -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>250cc High-Compression Engine</span>
+                <span style="font-size: 0.8rem; color: var(--accent);">4-STROKE CYCLE</span>
+            </div>
+            
+            <div class="engine-viewport">
+                <div class="cylinder-block">
+                    <div class="spark-plug">
+                        <div class="spark-flash" id="spark"></div>
+                    </div>
+                    <div class="fluid-gas" id="gas-layer"></div>
+                    <div class="piston-head" id="piston"></div>
+                </div>
+            </div>
+
+            <div class="engine-controls">
+                <button class="btn active" onclick="setCycle('intake', this)">1. INTAKE</button>
+                <button class="btn" onclick="setCycle('compression', this)">2. COMP</button>
+                <button class="btn" onclick="setCycle('power', this)">3. POWER</button>
+                <button class="btn" onclick="setCycle('exhaust', this)">4. EXHAUST</button>
+            </div>
+
+            <div class="status-box" id="engine-status">
+                <strong>Intake Stroke:</strong> Piston drops down, creating low pressure. The intake valve snaps open, pulling clean atomized fuel and air from the carburetor straight into the cylinder dome.
+            </div>
+        </div>
+
+        <!-- MODULE 2: DIRT BIKE SUSPENSION -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>Long-Travel Suspension Matrix</span>
+                <span style="font-size: 0.8rem; color: #ffd700;">PRO-LINK REAR / INVERTED FRONT</span>
+            </div>
+
+            <div class="suspension-viewport" id="suspension-box">
+                <div class="shock-absorber">
+                    <div class="outer-tube"></div>
+                    <div class="coil-spring" id="spring"></div>
+                    <div class="inner-shaft" id="shaft"></div>
+                </div>
+                <div class="terrain"></div>
+            </div>
+
+            <button class="btn bump-trigger" onclick="triggerImpact()">SIMULATE BRUTAL TERRAIN IMPACT (WHOOPS)</button>
+
+            <div class="status-box">
+                <strong>Damping Physics:</strong> Crossfire features adjustable compression and rebound tracks. When hitting a deep dirt whoop or a rock, the heavy coil handles the weight while hydraulic oil passing through internal shim valves stops the bike from bouncing uncontrollably out of a landing.
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ENGINE LOGIC
+        const piston = document.getElementById('piston');
+        const gasLayer = document.getElementById('gas-layer');
+        const spark = document.getElementById('spark');
+        const statusBox = document.getElementById('engine-status');
+
+        const engineStates = {
+            intake: {
+                top: '120px',
+                class: 'state-intake',
+                text: '<strong>1. Intake Stroke:</strong> The piston retreats downward to bottom dead center. The fuel-air charge rushing into the cylinder maximizes volumetric loading.'
+            },
+            compression: {
+                top: '20px',
+                class: 'state-compression',
+                text: '<strong>2. Compression Stroke:</strong> Both valves seal tightly. The piston shoots upward, slamming the fuel mixture tightly into the combustion chamber to spike thermal potential.'
+            },
+            power: {
+                top: '120px',
+                class: 'state-power',
+                text: '<strong>3. Power Stroke:</strong> The spark plug unleashes high voltage. The violent explosion forces the piston down instantly, sending raw mechanical torque straight through the crank to the rear sprocket.'
+            },
+            exhaust: {
+                top: '20px',
+                class: 'state-exhaust',
+                text: '<strong>4. Exhaust Stroke:</strong> The exhaust valve clears, and the piston drives upward one last time to push out the scorched spent gases right into the expansion chamber.'
+            }
+        };
+
+        function setCycle(state, element) {
+            // Manage active buttons
+            document.querySelectorAll('.engine-controls .btn').forEach(b => b.classList.remove('active'));
+            element.classList.add('active');
+
+            // Reset effects
+            spark.style.opacity = '0';
+            gasLayer.className = 'fluid-gas';
+
+            // Apply state modifications
+            const data = engineStates[state];
+            piston.style.top = data.top;
+            
+            setTimeout(() => {
+                gasLayer.classList.add(data.class);
+                gasLayer.style.opacity = '1';
+                if(state === 'power') {
+                    spark.style.opacity = '1';
+                    // Shake viewport slightly for feedback
+                    piston.parentElement.style.transform = 'translateY(4px)';
+                    setTimeout(() => piston.parentElement.style.transform = 'none', 100);
+                }
+            }, 50);
+
+            statusBox.innerHTML = data.text;
+        }
+
+        // SUSPENSION LOGIC
+        const spring = document.getElementById('spring');
+        const shaft = document.getElementById('shaft');
+        const box = document.getElementById('suspension-box');
+
+        function triggerImpact() {
+            // Compress suspension fast
+            spring.style.transform = 'scaleY(0.5)';
+            shaft.style.transform = 'translateY(-40px)';
+            box.style.transform = 'translateY(-15px)';
+
+            // Rebound smoothly back to equilibrium
+            setTimeout(() => {
+                spring.style.transform = 'scaleY(1)';
+                shaft.style.transform = 'translateY(0)';
+                box.style.transform = 'translateY(0)';
+            }, 250);
+        }
+    </script>
+</body>
+</html>
+

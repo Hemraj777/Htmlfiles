@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHINZOU WO SASAGEYO | Attack on Titan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Press+Start+2P&family=UnifrakturCook:wght@700&display=swap');
+        
+        :root {
+            --titan-red: #9b2c2c;
+        }
+        
+        * {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+        
+        .title-font {
+            font-family: 'UnifrakturCook', cursive;
+        }
+        
+        .pixel-font {
+            font-family: 'Press Start 2P', system-ui;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.85)), 
+                        url('https://images.unsplash.com/photo-1617791160588-241658c0f566?q=80&w=2070') center/cover no-repeat;
+            background-attachment: fixed;
+        }
+        
+        .titan-bg {
+            background: linear-gradient(rgba(155, 44, 44, 0.3), rgba(10, 10, 10, 0.95));
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #9b2c2c;
+            transition: width 0.4s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        .card-hover {
+            transform: translateY(0);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-20px) scale(1.03);
+            box-shadow: 0 25px 50px -12px rgb(155 44 44 / 0.4);
+        }
+        
+        .section-header {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-header:after {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(to right, #9b2c2c, transparent);
+            bottom: -8px;
+            left: 0;
+        }
+        
+        @keyframes titanRoar {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        
+        .roaring {
+            animation: titanRoar 1.2s infinite;
+        }
+        
+        .scanline {
+            position: relative;
+        }
+        
+        .scanline:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(255,255,255,0.08) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 400px; }
+        }
+        
+        .wall {
+            background: repeating-linear-gradient(
+                45deg,
+                #4b3f35,
+                #4b3f35 20px,
+                #3a2f28 20px,
+                #3a2f28 40px
+            );
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-red-900">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-700 rounded-full flex items-center justify-center text-white text-2xl font-bold border-2 border-white">翼</div>
+                <div>
+                    <span class="title-font text-3xl tracking-widest text-white">ATTACK</span>
+                    <span class="title-font text-3xl tracking-widest text-red-600">ON</span>
+                    <span class="title-font text-3xl tracking-widest text-white">TITAN</span>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-10 text-sm uppercase tracking-widest pixel-font">
+                <a href="#home" class="nav-link text-white hover:text-red-500">HOME</a>
+                <a href="#characters" class="nav-link text-white hover:text-red-500">CHARACTERS</a>
+                <a href="#titans" class="nav-link text-white hover:text-red-500">TITANS</a>
+                <a href="#story" class="nav-link text-white hover:text-red-500">STORY</a>
+                <a href="#gallery" class="nav-link text-white hover:text-red-500">GALLERY</a>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button onclick="toggleMusic()" 
+                        class="px-6 py-2.5 bg-red-900 hover:bg-red-700 text-white text-sm font-medium rounded border border-red-700 flex items-center gap-2">
+                    <i class="fas fa-music"></i>
+                    <span id="music-text">PLAY OST</span>
+                </button>
+                <button onclick="transformMode()" 
+                        class="px-6 py-2.5 bg-white text-black text-sm font-medium rounded hover:bg-amber-400 flex items-center gap-2">
+                    <i class="fas fa-bolt"></i>
+                    TRANSFORM
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="hero-bg h-screen flex items-center relative scanline">
+        <div class="max-w-5xl mx-auto px-6 text-center z-10">
+            <div class="mb-6 inline-flex items-center gap-2 bg-black/70 px-6 py-2 rounded-full border border-red-800">
+                <div class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                <span class="uppercase text-xs tracking-[4px] pixel-font">Humanity's Last Stand</span>
+            </div>
+            
+            <h1 class="title-font text-8xl md:text-[140px] leading-none font-black tracking-tighter text-white mb-4 drop-shadow-2xl">
+                SHINZOU<br>WO SASAGEYO
+            </h1>
+            
+            <p class="text-2xl md:text-4xl text-red-400 mb-12 max-w-2xl mx-auto font-light">
+                If we don't fight, we can't win.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <a href="#characters" 
+                   class="group px-10 py-6 bg-red-700 hover:bg-red-600 text-white text-xl font-bold rounded-xl flex items-center justify-center gap-4 text-center">
+                    MEET THE SCOUTS
+                    <i class="fas fa-arrow-right group-active:translate-x-2"></i>
+                </a>
+                
+                <button onclick="document.getElementById('gallery').scrollIntoView({behavior: 'smooth'})"
+                        class="px-10 py-6 border-2 border-white/70 hover:border-white text-white text-xl font-medium rounded-xl flex items-center justify-center">
+                    ENTER THE WALLS
+                </button>
+            </div>
+            
+            <div class="mt-20 text-xs uppercase tracking-widest opacity-60 flex items-center justify-center gap-8">
+                <div>SEASON 4 • FINAL CHAPTER</div>
+                <div class="w-px h-3 bg-white/40"></div>
+                <div>EST. 2009</div>
+            </div>
+        </div>
+        
+        <!-- Floating titan eyes -->
+        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-16 text-6xl opacity-30">
+            <div class="roaring">👁️</div>
+            <div class="roaring" style="animation-delay: 0.6s;">👁️</div>
+        </div>
+        
+        <div class="absolute bottom-10 right-10 text-xs font-mono opacity-40 rotate-12 border border-red-900 px-4 py-1">
+            FREEDOM
+        </div>
+    </section>
+
+    <!-- CHARACTERS -->
+    <section id="characters" class="py-24 bg-black relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="px-4 py-1 bg-red-900/50 text-red-400 text-sm tracking-widest">THE SURVEY CORPS</span>
+                <h2 class="title-font text-6xl mt-4 mb-3">Dedicate Your Hearts</h2>
+                <p class="max-w-md mx-auto text-gray-400">The soldiers who fight for humanity's future</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Eren -->
+                <div class="card-hover bg-zinc-900 rounded-2xl overflow-hidden border border-red-900/50 group">
+                    <div class="h-80 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1617791160588-241658c0f566?q=80&w=2070')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6">
+                            <div class="text-red-500 text-xs tracking-widest">PROTAGONIST</div>
+                            <div class="text-4xl title-font">EREN YEAGER</div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-gray-400 line-clamp-3">“I am free. The freedom I wanted was the freedom to protect my friends... and to fight for my people.”</p>
+                        <div class="mt-6 pt-6 border-t border-red-900/30 text-xs flex justify-between items-center">
+                            <span class="text-emerald-400">Attack Titan • Founding Titan</span>
+                            <span class="text-red-500">• • •</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mikasa -->
+                <div class="card-hover bg-zinc-900 rounded-2xl overflow-hidden border border-red-900/50 group">
+                    <div class="h-80 bg-cover bg-center relative" style="background-image: url('https://picsum.photos/id/1015/800/600')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6">
+                            <div class="text-red-500 text-xs tracking-widest">ACKERMAN</div>
+                            <div class="text-4xl title-font">MIKASA ACKERMAN</div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-gray-400 line-clamp-3">“The world is cruel. But it is also beautiful.”</p>
+                        <div class="mt-6 pt-6 border-t border-red-900/30 text-xs flex justify-between items-center">
+                            <span class="text-sky-400">Scarlet Blade</span>
+                            <span class="text-red-500">• • •</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Levi -->
+                <div class="card-hover bg-zinc-900 rounded-2xl overflow-hidden border border-red-900/50 group">
+                    <div class="h-80 bg-cover bg-center relative" style="background-image: url('https://picsum.photos/id/201/800/600')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6">
+                            <div class="text-red-500 text-xs tracking-widest">HUMANITY'S STRONGEST</div>
+                            <div class="text-4xl title-font">LEVI ACKERMAN</div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-gray-400 line-clamp-3">“If you don't want to die, think.”</p>
+                        <div class="mt-6 pt-6 border-t border-red-900/30 text-xs flex justify-between items-center">
+                            <span class="text-zinc-300">Captain • No.1 Soldier</span>
+                            <span class="text-red-500">• • •</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Armin -->
+                <div class="card-hover bg-zinc-900 rounded-2xl overflow-hidden border border-red-900/50 group">
+                    <div class="h-80 bg-cover bg-center relative" style="background-image: url('https://picsum.photos/id/133/800/600')">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6">
+                            <div class="text-red-500 text-xs tracking-widest">STRATEGIST</div>
+                            <div class="text-4xl title-font">ARMIN ARLERT</div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-gray-400 line-clamp-3">“Someone who can't sacrifice anything can't ever change anything.”</p>
+                        <div class="mt-6 pt-6 border-t border-red-900/30 text-xs flex justify-between items-center">
+                            <span class="text-cyan-400">Colossal Titan</span>
+                            <span class="text-red-500">• • •</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TITANS SECTION -->
+    <section id="titans" class="py-24 titan-bg relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-16 items-center">
+                <div class="lg:w-5/12">
+                    <span class="text-red-400 uppercase tracking-widest text-sm">THE ENEMY</span>
+                    <h2 class="title-font text-7xl leading-none mt-3 mb-8">The Titans</h2>
+                    <div class="space-y-8 text-lg">
+                        <div class="pl-6 border-l-4 border-red-700">
+                            <div class="font-semibold text-xl">Founding Titan</div>
+                            <p class="text-gray-400">The power to control all Titans and rewrite history.</p>
+                        </div>
+                        <div class="pl-6 border-l-4 border-amber-600">
+                            <div class="font-semibold text-xl">Attack Titan</div>
+                            <p class="text-gray-400">Future memories. The drive to move forward.</p>
+                        </div>
+                        <div class="pl-6 border-l-4 border-sky-600">
+                            <div class="font-semibold text-xl">Colossal Titan</div>
+                            <p class="text-gray-400">The wall breaker. Steam and destruction.</p>
+                        </div>
+                    </div>
+                    <button onclick="alert('🗣️ ROOOAAAAARRRR!!! (Imagine the sound)')" 
+                            class="mt-12 px-8 py-5 bg-gradient-to-r from-red-700 to-amber-600 text-white font-bold text-lg rounded-2xl flex items-center gap-3 hover:scale-105">
+                        <span>HEAR THE ROAR</span>
+                        <i class="fas fa-volume-up text-2xl"></i>
+                    </button>
+                </div>
+                
+                <div class="lg:w-7/12 grid grid-cols-2 gap-6">
+                    <div class="aspect-square bg-zinc-950 rounded-3xl overflow-hidden border-4 border-red-900 relative group">
+                        <img src="https://picsum.photos/id/866/600/600" class="w-full h-full object-cover group-hover:scale-110">
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black p-8">
+                            <div class="text-3xl font-black text-red-500">9m</div>
+                            <div class="title-font text-4xl">ABNORMAL</div>
+                        </div>
+                    </div>
+                    <div class="aspect-square bg-zinc-950 rounded-3xl overflow-hidden border-4 border-red-900 relative group flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="text-[180px] leading-none opacity-10">👹</div>
+                            <div class="title-font text-5xl -mt-12 text-amber-400">BEAST</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STORY TIMELINE -->
+    <section id="story" class="py-24 bg-black">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="title-font text-6xl">The Long War</h2>
+                <p class="text-red-400 mt-3">From the Fall of Shiganshina to the Rumbling</p>
+            </div>
+            
+            <div class="relative">
+                <!-- Vertical line -->
+                <div class="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-red-700 to-transparent hidden lg:block"></div>
+                
+                <div class="space-y-24">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="lg:text-right">
+                            <div class="text-6xl font-black text-red-600/30">850</div>
+                            <div class="title-font text-5xl">FALL OF SHIGANSHINA</div>
+                            <p class="mt-6 text-gray-300">The Colossal Titan appears. Wall Maria falls. Eren vows revenge.</p>
+                        </div>
+                        <div class="lg:pl-12">
+                            <div class="wall h-80 rounded-3xl"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="lg:order-2">
+                            <div class="text-6xl font-black text-red-600/30">854</div>
+                            <div class="title-font text-5xl">MARLEYAN WAR</div>
+                            <p class="mt-6 text-gray-300">The truth of the world is revealed. Paradis vs The World.</p>
+                        </div>
+                        <div class="lg:pr-12">
+                            <div class="wall h-80 rounded-3xl"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="py-24 bg-zinc-950">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="title-font text-6xl text-center mb-16">Moments That Defined Us</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div class="aspect-video bg-cover bg-center rounded-2xl overflow-hidden" style="background-image: url('https://picsum.photos/id/1015/600/400')"></div>
+                <div class="aspect-video bg-cover bg-center rounded-2xl overflow-hidden" style="background-image: url('https://picsum.photos/id/133/600/400')"></div>
+                <div class="aspect-video bg-cover bg-center rounded-2xl overflow-hidden" style="background-image: url('https://picsum.photos/id/201/600/400')"></div>
+                <div class="aspect-video bg-cover bg-center rounded-2xl overflow-hidden" style="background-image: url('https://picsum.photos/id/866/600/400')"></div>
+                <div class="aspect-video bg-cover bg-center rounded-2xl overflow-hidden col-span-2 md:col-span-1 lg:col-span-2" style="background-image: url('https://picsum.photos/id/1005/1200/400')"></div>
+                <div class="aspect-video bg-cover bg-center rounded-2xl overflow-hidden" style="background-image: url('https://picsum.photos/id/237/600/400')"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <div class="bg-gradient-to-r from-red-950 via-black to-red-950 py-20 text-center border-t-4 border-b-4 border-red-700">
+        <div class="max-w-2xl mx-auto px-6">
+            <p class="text-3xl font-light">"The world is not that kind... but it keeps turning."</p>
+            <div class="mt-10">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
+                        class="px-16 py-6 text-2xl font-bold border-2 border-white hover:bg-white hover:text-black">
+                    BEGIN AGAIN
+                </button>
+            </div>
+            <p class="mt-8 text-xs uppercase tracking-widest text-red-400">Made for true fans • Tatakae</p>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-12 text-center text-xs text-gray-500">
+        <p>© EREN YEAGER FAN PROJECT • NOT AFFILIATED WITH KODANSHA OR MAPPA</p>
+        <p class="mt-2">This page was created with blood, sweat, and pure determination.</p>
+    </footer>
+
+    <!-- AUDIO -->
+    <audio id="ost" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Tailwind script already included
+        
+        function toggleMusic() {
+            const audio = document.getElementById('ost');
+            const text = document.getElementById('music-text');
+            
+            if (audio.paused) {
+                audio.play();
+                text.textContent = "PAUSE OST";
+            } else {
+                audio.pause();
+                text.textContent = "PLAY OST";
+            }
+        }
+        
+        function transformMode() {
+            const body = document.body;
+            if (body.classList.contains('titan-mode')) {
+                body.classList.remove('titan-mode');
+                alert("🧍 You have returned to human form.");
+            } else {
+                body.classList.add('titan-mode');
+                document.documentElement.style.setProperty('--titan-red', '#f59e0b');
+                alert("🗣️ TITAN TRANSFORMATION COMPLETE!\n\nFeel the power of the Attack Titan.");
+                
+                // Random roar effect
+                setTimeout(() => {
+                    if (Math.random() > 0.5) alert("ROOOAAARRR!!!");
+                }, 800);
+            }
+        }
+        
+        // Keyboard shortcuts for true fans
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "t" || e.key === "T") {
+                transformMode();
+            }
+            if (e.key === "m" || e.key === "M") {
+                toggleMusic();
+            }
+        });
+        
+        // Scroll progress for walls
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            if (scrollPercent > 30) {
+                document.querySelectorAll('.wall').forEach(wall => {
+                    wall.style.opacity = '0.7';
+                });
+            }
+        });
+        
+        // Make cards more interactive
+        console.log('%cWelcome, Warrior. Tatakae!', 'color: #9b2c2c; font-family: monospace; font-size: 14px');
+        
+        // Add subtle cursor effect (for fun)
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.96) {
+                const spark = document.createElement('div');
+                spark.style.position = 'fixed';
+                spark.style.left = e.clientX + 'px';
+                spark.style.top = e.clientY + 'px';
+                spark.style.width = '4px';
+                spark.style.height = '4px';
+                spark.style.background = '#9b2c2c';
+                spark.style.borderRadius = '50%';
+                spark.style.pointerEvents = 'none';
+                spark.style.zIndex = '9999';
+                spark.style.opacity = '0.6';
+                document.body.appendChild(spark);
+                
+                setTimeout(() => spark.remove(), 600);
+            }
+        });
+    </script>
+</body>
+</html>

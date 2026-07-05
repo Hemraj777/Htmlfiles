@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOT Universe Prototype</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#050505;color:white;font-family:Arial,sans-serif;overflow-x:hidden}
+.hero{
+height:100vh;position:relative;
+background:linear-gradient(#111,#000);
+display:flex;align-items:center;justify-content:center;
+text-align:center;
+}
+h1{font-size:5rem;letter-spacing:6px}
+.subtitle{opacity:.8;margin-top:10px}
+.wall{height:100vh;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.wall:nth-child(even){background:#111}
+.wall:nth-child(odd){background:#1b1b1b}
+
+#mikasa{
+position:fixed;
+width:80px;height:80px;
+left:-100px;top:30%;
+z-index:9999;
+pointer-events:none;
+transition:transform .08s linear;
+}
+#mikasa::before{
+content:"⚔️";
+font-size:60px;
+position:absolute;
+left:10px;top:10px;
+}
+.cable{
+position:fixed;
+height:2px;
+background:#bbb;
+transform-origin:left center;
+z-index:9998;
+}
+
+.card{
+max-width:900px;padding:30px;
+border:1px solid rgba(255,255,255,.15);
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(10px);
+}
+</style>
+</head>
+<body>
+
+<div id="mikasa"></div>
+<div id="cable" class="cable"></div>
+
+<section class="hero">
+<div>
+<h1>ATTACK ON TITAN</h1>
+<p class="subtitle">A cinematic fan-made universe prototype</p>
+</div>
+</section>
+
+<section class="wall">
+<div class="card">
+<h2>Eren Yeager</h2>
+<p>The boy who sought freedom beyond the walls.</p>
+</div>
+</section>
+
+<section class="wall">
+<div class="card">
+<h2>Mikasa Ackerman</h2>
+<p>Humanity's strongest protector.</p>
+</div>
+</section>
+
+<section class="wall">
+<div class="card">
+<h2>Levi Ackerman</h2>
+<p>The captain feared by Titans.</p>
+</div>
+</section>
+
+<section class="wall">
+<div class="card">
+<h2>The Rumbling</h2>
+<p>The world-shaking march of countless Colossal Titans.</p>
+</div>
+</section>
+
+<script>
+const mikasa=document.getElementById("mikasa");
+const cable=document.getElementById("cable");
+
+let t=0;
+
+function animate(){
+    t+=0.02;
+
+    const x=(window.innerWidth/2)+Math.cos(t*1.4)*450;
+    const y=(window.innerHeight/2)+Math.sin(t*2.1)*180;
+
+    mikasa.style.left=x+"px";
+    mikasa.style.top=y+"px";
+
+    const anchorX=window.innerWidth/2;
+    const anchorY=50;
+
+    const dx=x-anchorX;
+    const dy=y-anchorY;
+
+    const len=Math.sqrt(dx*dx+dy*dy);
+    const angle=Math.atan2(dy,dx)*180/Math.PI;
+
+    cable.style.left=anchorX+"px";
+    cable.style.top=anchorY+"px";
+    cable.style.width=len+"px";
+    cable.style.transform="rotate("+angle+"deg)";
+
+    mikasa.style.transform="rotate("+(Math.sin(t*3)*20)+"deg)";
+
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
+

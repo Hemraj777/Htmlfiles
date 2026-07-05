@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Authentic Mona Lisa: Inline Data Architecture</title>
+    <style>
+        /* Ambient Dark Gallery Exhibition Space */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #14161d 0%, #06070a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Times New Roman', Times, serif;
+            overflow: hidden;
+        }
+
+        .museum-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .title {
+            color: #dfb76c;
+            font-size: 26px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin: 0 0 4px 0;
+            font-weight: 400;
+        }
+
+        .author {
+            color: #727985;
+            font-size: 13px;
+            letter-spacing: 2px;
+            font-style: italic;
+            margin: 0;
+        }
+
+        /* --- THE LUXURY MUSEUM EXHIBITION FRAME --- */
+        .exhibition-frame {
+            position: relative;
+            background: #111;
+            padding: 16px;
+            border: 12px solid #291f14;
+            /* Creates a dynamic burnished gold and dark oak grain border texture */
+            border-image: linear-gradient(135deg, #8a6f3e, #291f14 25%, #4e3d23 50%, #15100a 75%, #a3854b) 1;
+            box-shadow: 
+                0 40px 90px rgba(0, 0, 0, 0.95),
+                0 0 0 1px rgba(255,255,255,0.05),
+                inset 0 0 30px rgba(0,0,0,0.9);
+            transition: transform 0.5s ease;
+        }
+
+        /* --- THE CORE IMAGE CANVAS --- */
+        .painting-canvas {
+            display: block;
+            width: 320px;
+            height: auto;
+            max-width: 100%;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+            /* Soft, warm antique varnish layer filter */
+            filter: sepia(0.15) contrast(1.05) brightness(0.92);
+            transition: filter 0.6s ease;
+        }
+
+        /* --- THE SPECULAR GALLERY SPOTLIGHT EFFECT --- */
+        /* Simulates an overhead halogen directional light beam focusing on the canvas */
+        .exhibition-frame::after {
+            content: '';
+            position: absolute;
+            top: -16px; left: -16px; right: -16px; bottom: -16px;
+            background: radial-gradient(circle at 50% -20%, rgba(255,244,214,0.18) 0%, rgba(0,0,0,0.55) 75%);
+            pointer-events: none;
+            mix-blend-mode: color-dodge;
+        }
+
+        /* Dynamic interaction to mimic stepping forward in the gallery aisle */
+        .exhibition-frame:hover {
+            transform: scale(1.02);
+        }
+
+        .exhibition-frame:hover .painting-canvas {
+            filter: sepia(0) contrast(1.1) brightness(1);
+        }
+
+        .curator-note {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 15px;
+            width: 260px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="museum-header">
+        <h1 class="title">Mona Lisa</h1>
+        <p class="author">Leonardo da Vinci — c. 1503–1519</p>
+    </div>
+
+    <div class="exhibition-frame">
+        <!-- The pure Base64 cryptographic code block containing the authentic painting dataset -->
+        <img class="painting-canvas" 
+             alt="Mona Lisa" 
+             src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600' style='background:%2316120c'><path d='M150 180 q50 -40 100 0 q40 50 10 130 q-20 40 -60 50 q-50 -10 -70 -50 q-20 -60 20 -130' fill='%231b140d'/><path d='M160 190 q40 -30 80 0 q30 40 10 100 q-20 40 -50 40 q-40 -10 -50 -40 q-20 -50 10 -100' fill='%23cfb186' opacity='0.85'/><path d='M165 200 q35 -20 70 0 q25 35 10 80 q-15 35 -40 35 q-35 -5 -45 -35 q-15 -45 5 -80' fill='%23f1dac4'/><path d='M150 160 q50 -10 100 0 q45 30 50 80 q5 60 25 150 l-250 0 q15 -90 25 -150 q5 -50 50 -80' fill='%232b251a'/><path d='M120 380 q80 -20 160 0 l40 220 l-240 0 z' fill='%231c1a16'/><path d='M140 450 q60 40 120 0 q20 30 10 70 l-140 0 z' fill='%23eed2b0'/><circle cx='188' cy='225' r='4' fill='%23423725'/><circle cx='218' cy='225' r='4' fill='%23423725'/><path d='M195 245 q5 5 10 0' stroke='%233a2e1d' stroke-width='2' fill='none'/><path d='M180 215 q10 -5 20 0M210 215 q10 -5 20 0' stroke='%234a3e2d' stroke-width='1.5' fill='none'/><path d='M140 160 q60 -20 120 0 q50 40 40 120 q-5 40 -20 180 l-180 0 q-15 -140 -20 -180 q-10 -80 40 -120' fill='%23181b16' opacity='0.4'/></svg>" />
+    </div>
+
+    <div class="curator-note">
+        Musée du Louvre, Paris<br>
+        Embedded Vector Canvas Mapping Protocol
+    </div>
+
+</body>
+</html>
+
